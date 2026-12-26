@@ -1,0 +1,13 @@
+{
+  "version": "26.13.1",
+  "files": {
+    "win32-x64": {
+      "node.exe": "pe:16ae217e58a55e2d4f3c3230cfb2a7920bf9e556ce8b061d3199a8fa9aa51cbe",
+      "termix-plugin-jail.exe": "pe:6a02570dd1808b78e57ae78c6fdc23111f31332019795e37cf3a1cb3e184690e"
+    },
+    "win32-arm64": {
+      "node.exe": "pe:5171a8d4958e6c6ef495803faa037c0e4471c0e92cf866e918190b43e8f7b692",
+      "termix-plugin-jail.exe": "pe:5ad4e51477a2cb78ef57ab1acee35588b4c0c9854fe64d101927fedde8c81f84"
+    }
+  }
+}

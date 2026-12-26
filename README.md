@@ -1,24 +1,37 @@
 # SSH95
 
-A Windows 95 inspired desktop for [Termix](https://github.com/Termix-SSH/Termix). Open a saved SSH host in Explorer, read a configuration file in Notepad, and keep a shell beside it. The desktop runs in the Termix client. The Linux host needs no graphical session.
+SSH95 is a Windows 95 inspired SSH client built on [Termix](https://github.com/Termix-SSH/Termix). Open a Linux server in Explorer, read a configuration file in Notepad and keep a shell beside it. The server needs no graphical session.
+
+## Windows desktop preview
+
+Download **one** Windows x64 installer from [v0.2.0](https://github.com/Gecoveau/SSH95/releases/tag/v0.2.0).
+
+- [EXE setup](https://github.com/Gecoveau/SSH95/releases/download/v0.2.0/SSH95-0.2.0-x64-Setup.exe) for an interactive install.
+- [MSI package](https://github.com/Gecoveau/SSH95/releases/download/v0.2.0/SSH95-0.2.0-x64.msi) for Windows Installer.
+
+These are unsigned preview builds. Windows may display an unverified publisher warning. The release includes SHA-256 checksums. Updates are manual.
+
+Launch **SSH95 → Add Server**. Enter your server address, then configure the username and authentication under **SSH connection**. Use **Servers** for saved hosts and credentials and **Start → Control Panel** for settings. The app starts its own local Termix backend and opens SSH95 automatically. No Termix account or separate server installation is required. Anyone using your unlocked Windows profile can access this session.
+
+The desktop fork ships as a [source overlay](desktop/README.md) on pinned versions of Termix and Classic Layout. It keeps a separate local profile and starts with no hosts. The built-in layout already includes SSH95. The plugin download below is for existing Termix installations.
 
 ![SSH95 desktop with Explorer browsing /srv and an overlapping terminal. Sample data.](docs/layout-preview.png)
 
-## Try the preview
+## Phones and the offline demo
 
-Download **SSH95-demo.html** from the [first preview](https://github.com/Gecoveau/SSH95/releases/tag/v0.1.0) and open it in a browser. It works offline with sample folders and illustrative terminal output. It cannot connect to a server or run commands.
+For live connections on a phone, install the layout on a separately hosted Termix instance and use its authenticated web interface over a trusted network. Tap icons to open them and use the taskbar to switch full-screen windows. The Windows build serves only the local client. It does not provide a phone endpoint. There is no native iOS or Android build.
 
-**Version 0.1.0 is an unsigned developer preview.** The build, SDK permission tests and browser tests use simulated hosts. A live Termix installation with SSH and Docker still needs verification. Use a test instance first.
+Download [SSH95-demo.html](https://github.com/Gecoveau/SSH95/releases/download/v0.2.0/SSH95-demo.html) for a standalone sample. It works offline with simulated folders and terminal output. It cannot connect to a server or run commands.
 
 ## Install in Termix
 
 1. Start with Termix 26.12.2 or later supporting plugin API 2.9. In Classic, configure a saved SSH host and verify it works in File Manager. Enable **File Manager** for SFTP, **SSH Terminal** for shells and **Docker** for containers. Enable Docker on each host that needs it.
-2. Download **ssh95-0.1.0.tmxplug** from the [preview release](https://github.com/Gecoveau/SSH95/releases/tag/v0.1.0) or build it below. Review the plugin before enabling it. A [community layout](https://docs.termix.site/develop/layouts/) runs in the application page with access to the signed-in session.
+2. Download **ssh95-0.2.0.tmxplug** from the [preview release](https://github.com/Gecoveau/SSH95/releases/tag/v0.2.0) or build it below. Review the plugin before enabling it. A [community layout](https://docs.termix.site/develop/layouts/) runs in the application page with access to the signed-in session.
 3. As an administrator on the test instance, enable **Plugin developer mode** in Settings → General for local installation. Enable **Community layouts and themes** in Plugins → Registries. These settings apply to the instance.
 4. In Plugins choose **Install from file**, select the package and enable SSH95. Reload Termix. Select **SSH95** in Settings → Appearance → Layout.
 5. Open **My Server** and choose a host. The first folder is `/`. Enter an absolute path such as `/srv` in Location and press Enter.
 
-To return to Classic, use **Start → Display Properties**. If the desktop fails to load, open the Termix base URL with `?safe-layout=1` and restore Classic. Manage hosts, credentials and advanced settings in Classic.
+To return to Classic, use **Start → Display Properties**. If the desktop fails to load, open the Termix base URL with `?safe-layout=1` and restore Classic. Keep Classic enabled for the host editor and advanced settings.
 
 ## Using the desktop
 

@@ -41,15 +41,36 @@ function Connected({ shell, app }: { shell: ShellController; app: TermixApp }) {
           forceNewTab: name === "files" && !!data,
         })
       }
-      sessions={shell.tabs.topLevel.map((t) => ({
-        id: t.id,
-        label: t.customLabel || t.label || t.host?.name || t.type,
-        type: t.type,
-      }))}
+      sessions={shell.tabs.topLevel
+        .filter((t) => t.type !== "dashboard")
+        .map((t) => ({
+          id: t.id,
+          label: t.customLabel || t.label || t.host?.name || t.type,
+          type: t.type,
+        }))}
       active={shell.tabs.activeId}
       select={shell.tabs.setActive}
       close={shell.tabs.close}
       plugins={() => shell.tabs.openSingleton("plugins")}
+      desktop={shell.env.isElectron}
+      newHost={
+        types.some((t) => t.id === "host-manager")
+          ? () => {
+              if (shell.actions.openHostEditor) shell.actions.openHostEditor();
+              else shell.tabs.openSingleton("host-manager");
+            }
+          : undefined
+      }
+      manage={
+        types.some((t) => t.id === "host-manager")
+          ? () => shell.tabs.openSingleton("host-manager")
+          : undefined
+      }
+      preferences={
+        types.some((t) => t.id === "settings")
+          ? () => shell.tabs.openSingleton("settings")
+          : undefined
+      }
       logout={() => shell.logout({ manual: true })}
       palette={shell.palette.isOpen}
       dismiss={shell.palette.close}

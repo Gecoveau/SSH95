@@ -20,6 +20,10 @@ export interface Bridge {
   select: (id: string) => void;
   close: (id: string) => void;
   plugins: () => void;
+  newHost?: () => void;
+  manage?: () => void;
+  preferences?: () => void;
+  desktop?: boolean;
   logout: () => void;
   stage: ReactNode;
   settings: ReactNode;

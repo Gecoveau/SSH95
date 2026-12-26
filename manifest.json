@@ -1,7 +1,7 @@
 {
   "id": "ssh95",
   "name": "SSH95",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A Windows 95 inspired desktop and SFTP Explorer for Termix.",
   "author": {
     "name": "Gecoveau"

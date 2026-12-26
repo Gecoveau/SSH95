@@ -158,7 +158,7 @@ export function Explorer({
       : "Connecting…"
     : api.loading
       ? "Loading…"
-      : api.hosts.length + " servers";
+      : api.hosts.length + (api.hosts.length === 1 ? " server" : " servers");
   return (
     <div className="s95-browser">
       <div className="s95-tools">
@@ -280,6 +280,18 @@ export function Explorer({
           {!host ? (
             hosts.length ? (
               hosts
+            ) : !api.loading && api.newHost ? (
+              <div className="s95-welcome">
+                <Icon name="pc" size={48} />
+                <strong>Welcome to SSH95</strong>
+                <span>
+                  Add an SSH server to browse files, open a terminal or manage
+                  containers.
+                </span>
+                <button className="s95-bevel" onClick={api.newHost}>
+                  Add Server…
+                </button>
+              </div>
             ) : (
               <p>
                 {api.loading
@@ -290,7 +302,10 @@ export function Explorer({
           ) : !response ? (
             <p>Connecting to {label(host)}…</p>
           ) : "problem" in response ? (
-            <p role="alert">{response.problem}</p>
+            <p role="alert">
+              {response.problem} If this is your first connection, open Shell,
+              verify the host fingerprint, then click Refresh.
+            </p>
           ) : !entries.length ? (
             <p>
               {all.length ? "All items are hidden." : "This folder is empty."}

@@ -24,7 +24,7 @@ const titles = {
   explorer: "Explorer",
   preview: "Notepad",
   settings: "Display Properties",
-  session: "Termix",
+  session: "SSH95",
   picker: "Choose a server",
 };
 function Clock() {
@@ -127,18 +127,28 @@ export function Desktop(api: Bridge) {
     api.plugins();
     if (active) show("session");
   };
+  function native(action: () => void) {
+    hide("picker");
+    action();
+    if (active) show("session");
+  }
   const shortcuts: [Glyph, string, () => void][] = [
     ["pc", "My Server", () => navigate(home)],
     ["box", "Containers", () => launch("docker", current)],
     ["sh", "Terminal", () => launch("terminal", current)],
     ["folder", "Explorer", () => show("explorer")],
   ];
+  if (api.manage) shortcuts.push(["net", "Servers", () => native(api.manage!)]);
   const items: [Glyph, string, () => void][] = [
     ...shortcuts,
     ["folder", "File Manager", () => launch("files", current)],
     ["gear", "Display Properties", () => show("settings")],
     ["net", "Plugins", plugins],
   ];
+  if (api.newHost)
+    items.unshift(["pc", "Add Server…", () => native(api.newHost!)]);
+  if (api.preferences)
+    items.push(["gear", "Control Panel", () => native(api.preferences!)]);
   function panel(
     id: WindowId,
     title: string,
@@ -202,7 +212,10 @@ export function Desktop(api: Bridge) {
             (current ? label(current) + "  " + here.path : "My Server"),
           "folder",
           <Explorer
-            api={api}
+            api={{
+              ...api,
+              newHost: api.newHost ? () => native(api.newHost!) : undefined,
+            }}
             history={history}
             setHistory={setHistory}
             open={launch}
@@ -287,7 +300,18 @@ export function Desktop(api: Bridge) {
                       {label(h)}
                     </button>
                   ))}
-                {!api.hosts.length && <p>Add a host in Classic to connect.</p>}
+                {!api.hosts.length &&
+                  (api.newHost ? (
+                    <button
+                      className="s95-bevel"
+                      onClick={() => native(api.newHost!)}
+                    >
+                      <Icon name="pc" />
+                      Add Server…
+                    </button>
+                  ) : (
+                    <p>Add a host in Classic to connect.</p>
+                  ))}
               </>
             )}
           </div>,
@@ -321,7 +345,7 @@ export function Desktop(api: Bridge) {
                     {name}
                   </button>
                 ))}
-                {!api.demo && (
+                {!api.demo && !api.desktop && (
                   <button onClick={() => api.logout()}>
                     <Icon name="pc" size={24} />
                     Log Off…

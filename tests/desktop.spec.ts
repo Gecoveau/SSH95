@@ -71,11 +71,32 @@ test("drag and resize", async ({ page }) => {
   await page.mouse.up();
   expect((await win.boundingBox())!.width).toBeLessThan(rect.width);
 });
-test("narrow desktop remains usable", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 700 });
-  await page.locator(".s95-session").getByLabel("Minimize").click();
-  await page.locator(".s95-items").getByText("readme.txt").click();
-  await expect(page.locator(".s95-text")).toContainText("Welcome");
+test("desktop fits underneath the native title bar", async ({ page }) => {
+  await page.addStyleTag({
+    content:
+      ":root { --termix-titlebar-height: 39px } body { padding-top: 39px }",
+  });
+  await expect(page.locator(".s95-bar")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".s95-start")).toBeInViewport({ ratio: 1 });
+});
+test.describe("phone", () => {
+  test.use({
+    viewport: { width: 360, height: 700 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  test("browse, preview, and switch apps by touch", async ({ page }) => {
+    await page.locator(".s95-session").getByLabel("Minimize").tap();
+    await page.locator(".s95-items").getByText("readme.txt").tap();
+    await expect(page.locator(".s95-text")).toContainText("Welcome");
+    await page.locator(".s95-preview").getByLabel("Close").tap();
+    await page.locator(".s95-items").getByText("media", { exact: true }).tap();
+    await expect(page.locator(".s95-items")).toContainText("photos");
+    await expect(page.locator(".s95-bar")).toBeInViewport({ ratio: 1 });
+    await page.locator(".s95-start").tap();
+    await page.getByText("Display Properties", { exact: true }).tap();
+    await expect(page.locator(".s95-settings")).toBeVisible();
+  });
 });
 test("layout preview", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });

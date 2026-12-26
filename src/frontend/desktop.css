@@ -13,7 +13,7 @@
   flex-direction: column;
   isolation: isolate;
   width: 100%;
-  height: 100dvh;
+  height: calc(100dvh - var(--termix-titlebar-height, 0px));
   overflow: hidden;
   background: var(--wall);
   color: #080808;
@@ -589,4 +589,26 @@
   .ssh95 .s95-tools button {
     height: 40px;
   }
+}
+.ssh95 .s95-welcome {
+  grid-column: 1/-1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: clamp(8px, 5cqw, 60px) 8px;
+}
+.ssh95 .s95-welcome strong {
+  font-size: 18px;
+}
+.ssh95 .s95-welcome span {
+  max-width: 335px;
+  line-height: 1.45;
+}
+.ssh95 .s95-welcome button.s95-bevel {
+  min-width: 128px;
+  padding: 9px 16px;
+  font-weight: bold;
 }
