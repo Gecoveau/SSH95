@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tmxplug
+test-results/
+playwright-report/
+.env*
+*.log
+.DS_Store
+*.key
+*.tmxplug.sig
+.termix-tables-*
+.idea/
+.vscode/
+SSH95-demo.html

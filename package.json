@@ -1,0 +1,36 @@
+{
+  "name": "ssh95",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "termix-plugin build",
+    "validate": "termix-plugin validate",
+    "pack": "termix-plugin pack",
+    "typecheck": "tsc -p .",
+    "dev": "vite demo --host 127.0.0.1",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test:ui": "playwright test",
+    "demo": "node scripts/demo.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run validate && node --test tests/package.test.mjs && npm run demo"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@termix-ssh/plugin-sdk": "2.13.1",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "prettier": "3.10.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  },
+  "overrides": {
+    "glob@12": "14.0.9"
+  }
+}

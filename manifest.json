@@ -1,0 +1,50 @@
+{
+  "id": "ssh95",
+  "name": "SSH95",
+  "version": "0.1.0",
+  "description": "A Windows 95 inspired desktop and SFTP Explorer for Termix.",
+  "author": {
+    "name": "Gecoveau"
+  },
+  "license": "UNLICENSED",
+  "repository": "https://github.com/Gecoveau/SSH95",
+  "docs": "https://github.com/Gecoveau/SSH95#readme",
+  "category": "Productivity",
+  "icon": "Monitor",
+  "features": [
+    "Windowed desktop with a taskbar and Start menu",
+    "SFTP folder tree, icon and list views, and read-only text previews",
+    "Open native Termix terminals, Docker and File Manager"
+  ],
+  "engine": {
+    "termix": ">=26.12.2",
+    "api": "^2.9.0"
+  },
+  "capabilities": ["ui:layout", "network:serve", "hosts:read"],
+  "requires": [
+    {
+      "service": "files.sftp",
+      "versionRange": "^1.0.0",
+      "optional": true
+    }
+  ],
+  "contributes": {
+    "layouts": [
+      {
+        "id": "ssh95",
+        "label": "layout.name",
+        "description": "layout.description"
+      }
+    ],
+    "permissions": [
+      {
+        "name": "browse",
+        "titleKey": "browse.name",
+        "descriptionKey": "browse.description",
+        "defaultRoles": ["admin", "user"]
+      }
+    ]
+  },
+  "locales": "locales",
+  "platforms": ["linux", "win32", "darwin"]
+}

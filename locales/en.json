@@ -1,0 +1,10 @@
+{
+  "layout": {
+    "name": "SSH95",
+    "description": "A classic desktop with SFTP Explorer and a taskbar for Termix sessions."
+  },
+  "browse": {
+    "name": "Browse remote files",
+    "description": "List directories and preview text on accessible hosts via File Manager."
+  }
+}

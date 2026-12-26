@@ -1,0 +1,11 @@
+{
+  "routes": {
+    "POST /plugin-api/ssh95/browse": {
+      "access": "user",
+      "permission": "ssh95.browse",
+      "filtered": true,
+      "body": { "hostId": 1, "path": "/", "action": "list" },
+      "note": "Checks host connect access and File Manager permission as the request actor."
+    }
+  }
+}

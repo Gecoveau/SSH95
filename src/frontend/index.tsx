@@ -1,0 +1,78 @@
+import {
+  useShell,
+  type TermixApp,
+  type ShellController,
+} from "@termix-ssh/plugin-sdk/frontend";
+import {
+  ShellConfirmCapture,
+  SurfaceScope,
+  TabStage,
+  LookSettings,
+  resolveConnectionOrigin,
+} from "@termix-ssh/plugin-sdk/ui";
+import { Desktop } from "./Desktop";
+import type { Result } from "../files";
+import "./desktop.css";
+
+function Connected({ shell, app }: { shell: ShellController; app: TermixApp }) {
+  const types = shell.registries.useTabTypes();
+  return (
+    <Desktop
+      hosts={shell.hosts.list.filter(
+        (host) =>
+          (!host.connectionType || host.connectionType === "ssh") &&
+          host.enableSsh !== false,
+      )}
+      loading={shell.hosts.loading}
+      reload={shell.hosts.reload}
+      lookup={async (host, path, action) => {
+        const origin = await resolveConnectionOrigin({
+          connectionOrigin: host.connectionOrigin,
+        });
+        const response = await app
+          .apiFor(origin)
+          .post<Result>("/browse", { hostId: Number(host.id), path, action });
+        return response.data;
+      }}
+      available={(name) => types.some((t) => t.id === name)}
+      launch={(name, host, data) =>
+        shell.actions.openTab(host, name, {
+          data,
+          forceNewTab: name === "files" && !!data,
+        })
+      }
+      sessions={shell.tabs.topLevel.map((t) => ({
+        id: t.id,
+        label: t.customLabel || t.label || t.host?.name || t.type,
+        type: t.type,
+      }))}
+      active={shell.tabs.activeId}
+      select={shell.tabs.setActive}
+      close={shell.tabs.close}
+      plugins={() => shell.tabs.openSingleton("plugins")}
+      logout={() => shell.logout({ manual: true })}
+      palette={shell.palette.isOpen}
+      dismiss={shell.palette.close}
+      stage={
+        <SurfaceScope kind="tab">
+          <ShellConfirmCapture />
+          <TabStage />
+        </SurfaceScope>
+      }
+      settings={<LookSettings isAdmin={shell.env.user.isAdmin} />}
+    />
+  );
+}
+export function activate(app: TermixApp) {
+  function Layout() {
+    const shell = useShell();
+    return shell ? <Connected shell={shell} app={app} /> : null;
+  }
+  app.registerLayout({
+    id: "ssh95",
+    label: "layout.name",
+    component: Layout,
+    mobileComponent: Layout,
+  });
+}
+export function deactivate() {}

@@ -1,0 +1,12 @@
+{
+  "extends": "@termix-ssh/plugin-sdk/tsconfig.plugin.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "strict": true,
+    "noImplicitAny": true,
+    "noImplicitThis": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": ["src", "demo", "tests", "playwright.config.ts"]
+}
