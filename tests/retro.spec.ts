@@ -18,14 +18,14 @@ test("Start menu and shutdown confirm only local exit, Escape cancels", async ({
   const end = page.getByRole("button", { name: "Shut Down…" });
   await expect(end).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".s95-band svg")).toBeVisible();
-  if (process.env.SSH95_CAPTURE)
-    await page.screenshot({ path: "dist/menu.png" });
+  if (process.env.CAPTURE_PREVIEW)
+    await page.screenshot({ path: "docs/start-menu.png" });
   await end.click();
   const box = page.getByRole("dialog", { name: "Shut Down SSH95" });
   await expect(box).toContainText("keep running");
   await expect(box.getByText("Cancel")).toBeFocused();
   if (process.env.SSH95_CAPTURE)
-    await page.screenshot({ path: "dist/quit.png" });
+    await page.screenshot({ path: "test-results/quit.png" });
   await page.keyboard.press("Escape");
   await expect(box).toHaveCount(0);
   await start.click();
@@ -45,8 +45,11 @@ test("all four live previews animate and dismiss without closing sessions", asyn
   const saver = page.getByRole("dialog", { name: "Screen saver" });
   for (const mode of ["3D Pipes", "Starfield", "Mystify", "Flying SSH95"]) {
     await picker.selectOption(mode);
-    if (mode === "3D Pipes" && process.env.SSH95_CAPTURE)
-      await page.screenshot({ path: "dist/settings.png" });
+    if (mode === "3D Pipes" && process.env.CAPTURE_PREVIEW) {
+      // Let the pipes fill the monitor before capturing the README.
+      await page.waitForTimeout(3500);
+      await page.screenshot({ path: "docs/display-properties.png" });
+    }
     await page.getByRole("button", { name: "Preview", exact: true }).click();
     const canvas = saver.locator("canvas");
     await expect(canvas).toHaveAttribute("aria-label", mode);
@@ -54,9 +57,13 @@ test("all four live previews animate and dismiss without closing sessions", asyn
       canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
     const initial = await shot();
     await expect.poll(async () => (await shot()) !== initial).toBe(true);
+    if (mode === "3D Pipes" && process.env.CAPTURE_PREVIEW) {
+      await page.waitForTimeout(5500);
+      await page.screenshot({ path: "docs/pipes.png" });
+    }
     if (process.env.SSH95_CAPTURE)
       await page.screenshot({
-        path: "dist/" + mode.replaceAll(" ", "") + ".png",
+        path: "test-results/" + mode.replaceAll(" ", "") + ".png",
       });
     if (mode === "Starfield") await canvas.click();
     else await page.keyboard.press("Escape");

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="36" viewBox="0 0 138 36">
+  <title>Try demo</title>
+  <g shape-rendering="crispEdges">
+    <rect width="138" height="36" fill="#111"/>
+    <rect width="136" height="34" fill="white"/>
+    <rect x="2" y="2" width="134" height="32" fill="#777"/>
+    <rect x="2" y="2" width="132" height="30" fill="#c0c0c0"/>
+    <g transform="translate(10 7)"><path d="M0 2h21v17H0z"/><path fill="navy" d="M1 3h19v3H1z"/><path fill="#fff" d="M1 7h19v11H1z"/><path fill="#008080" d="M8 8l7 4-7 5z"/></g>
+  </g>
+  <text x="83" y="23" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="15" font-weight="bold" fill="#101010">Try demo</text>
+</svg>

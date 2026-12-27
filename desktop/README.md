@@ -10,7 +10,7 @@ For a default per-user SSH95 installation with Git for Windows in Program Files 
 .\desktop\SSH95-Agent.ps1 -Install
 ```
 
-Use **SSH95 with SSH Agent** from the desktop or Start menu to open the app. Choose **SSH Agent** on your server and leave the socket field blank. In 0.2.0, quit the app from the tray before using the launcher for the first time. In 0.3.0 the normal app can also find the optional agent after setup, unless another agent was already configured.
+Use **SSH95 with SSH Agent** from the desktop or Start menu to open the app. Choose **SSH Agent** on your server and leave the socket field blank. Since 0.3.0 the normal app can also find the optional agent after setup, unless another agent was already configured.
 
 Each shortcut launch loads the default key for one hour into a dedicated Git agent, including when the app is already open. The key never goes into the launcher folder. Existing sessions can stay connected after the key expires. Anyone with access to your Windows session could use the loaded key. For passphrase-protected keys or different identities, use your own agent or SSH95's server editor instead.
 
@@ -23,14 +23,14 @@ Use Windows x64, PowerShell 7.4+, Git, Node 24, npm 11 and Windows tar. Use a sh
 From the repository root run
 
 ```powershell
-pwsh -NoProfile -File .\desktop\build.ps1 -WorkDir C:\build\ssh95-020
+pwsh -NoProfile -File .\desktop\build.ps1 -WorkDir C:\build\ssh95-040
 ```
 
 Omit `-WorkDir` to create a fresh directory in the system temp folder. The script retains both source trees for review. Find the unsigned EXE and MSI in `core\release95`. Run only one installer. The build does not install the app or publish a release.
 
 ## How the build works
 
-- [Termix 26.12.2](https://github.com/Termix-SSH/Termix/tree/74c6f6644c47549ff854e636fe52d4fddc0c7431) supplies the Electron client, embedded local session, backend and plugin runtime contract. `brand.cjs` sets the app identity and removes upstream desktop auto-update, the Termix link association and first-run onboarding. `icon.cjs` draws the pixel computer icon.
+- [Termix 26.12.2](https://github.com/Termix-SSH/Termix/tree/74c6f6644c47549ff854e636fe52d4fddc0c7431) supplies the Electron client, embedded local session, backend and plugin runtime contract. `brand.cjs` sets the app identity and removes upstream desktop auto-update, the Termix link association and first-run onboarding. `icon.cjs` renders the SSH95 pixel logo and a 16-pixel computer icon.
 - [Classic Layout 1.3.0](https://github.com/Termix-SSH/Plugin-Classic-Layout/tree/c74ab0a8d2144a832e02a1b285492e3205aa87f1) supplies management screens. `layout.cjs` adds the SSH95 shell as its default layout and registers the shared browse handler on the combined plugin's authenticated router. The embedded permission is `classic-layout.browse`. The standalone web plugin uses `ssh95.browse`.
 - `stage.cjs` copies the selected official plugin bundles and runtime from the checksum-verified [Windows portable archive](https://github.com/Termix-SSH/Termix/releases/tag/v26.12.2). The runtime lock comes from that same distribution. Build from a fresh archive and empty working directory. Never use an installed profile as a packaging source.
 - Electron Builder produces both Windows packages. Upstream licenses and notices are included in the installed licenses directory. SSH95 keeps its own profile. Do not install the web plugin on top of the built-in layout.

@@ -6,4 +6,4 @@ Choose My Server, then select a saved SSH host. Click a folder to open it, or en
 
 ## Switch back
 
-Choose Start → Display Properties and select Classic. If the desktop cannot open, append `?safe-layout=1` to the Termix URL.
+Choose Start → Display Properties → Appearance and select Classic. If the desktop cannot open, append `?safe-layout=1` to the Termix URL.
