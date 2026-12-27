@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 });
 test("desktop and session switching", async ({ page }) => {
   const explorer = page.locator(".s95-explorer");
-  await page.getByRole("button", { name: "Shell", exact: true }).click();
+  await explorer.getByRole("button", { name: "Terminal", exact: true }).click();
   await page.locator(".s95-session").getByLabel("Minimize").click();
   await expect(page.locator(".s95-session")).toBeHidden();
   await explorer.getByLabel("Maximize").click();
@@ -25,6 +25,43 @@ test("desktop and session switching", async ({ page }) => {
   await page.getByText("Start", { exact: true }).click();
   await page.getByText("Display Properties", { exact: true }).click();
   await expect(page.locator(".s95-settings")).toBeVisible();
+});
+test("find names in a folder and search servers by address", async ({
+  page,
+}) => {
+  await page.locator(".s95-session").getByLabel("Minimize").click();
+  const items = page.locator(".s95-items");
+  const find = page.getByLabel("Find in this folder");
+  await find.fill("CoMpOsE");
+  await expect(items.getByRole("button")).toHaveCount(1);
+  await expect(items).toContainText("compose.yml");
+  await find.fill("missing");
+  await items.getByText("Clear search").click();
+  await expect(items).toContainText("media");
+  await find.fill("media");
+  await items.getByText("media").click();
+  await expect(find).toHaveValue("");
+  await expect(items).toContainText("photos");
+  await page.getByLabel("Server", { exact: true }).click();
+  await page.getByLabel("Find a server").fill("192.0.2.11");
+  await expect(items).toHaveText("orion");
+});
+test("connection trouble shows recovery buttons and help", async ({ page }) => {
+  const address = page.locator("#ssh95-location");
+  await address.fill("/missing");
+  await address.press("Enter");
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText("Folder not found");
+  await alert.getByRole("button", { name: "Try again" }).click();
+  await alert.getByRole("button", { name: "Help" }).click();
+  const help = page.getByRole("region", { name: "SSH95 Help" });
+  await expect(help).toContainText("fingerprint");
+  await help.getByText("Done").click();
+  await alert.getByRole("button", { name: "Open Terminal" }).click();
+  await expect(page.locator(".s95-session")).toBeVisible();
+  await expect(page.locator(".s95-tasks")).toContainText(
+    "Terminal - alex@atlas",
+  );
 });
 test("browse, change view, preview, and navigate history", async ({ page }) => {
   const area = page.locator(".s95-items");

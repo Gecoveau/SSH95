@@ -42,7 +42,7 @@ export async function browse(ctx: Context, body: unknown): Promise<Result> {
   } catch {
     return {
       problem:
-        "SFTP unavailable. Check the path, host access and File Manager permissions. For interactive sign-in, open File Manager.",
+        "Check the folder address and your sign-in details. If you need to enter a password or code, open File Manager.",
     };
   }
 }

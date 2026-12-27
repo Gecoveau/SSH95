@@ -13,6 +13,15 @@ function edit(file, changes) {
   fs.writeFileSync(file, /\.(cjs|ts|tsx)$/.test(file) ? mark + body : body);
 }
 edit("electron/main.cjs", [
+  [
+    'ELECTRON_EMBEDDED: "true",',
+    `ELECTRON_EMBEDDED: "true",
+          // The optional launcher can renew the agent after a normal launch.
+          ...(!process.env.SSH_AUTH_SOCK && process.env.LOCALAPPDATA &&
+            fs.existsSync(path.join(process.env.LOCALAPPDATA, "SSH95 Launcher", "SSH95-Agent.ps1"))
+              ? { SSH_AUTH_SOCK: path.join(process.env.LOCALAPPDATA, "SSH95 Launcher", "agent.sock") }
+              : {}),`,
+  ],
   ["process.env.TERMIX_DATA_DIR", "process.env.SSH95_DATA_DIR"],
   ['"com.karmaa.termix"', '"com.gecoveau.ssh95"'],
   ['tray.setToolTip("Termix")', 'tray.setToolTip("SSH95")'],
@@ -72,7 +81,7 @@ const config = {
     name: "ssh95",
     version,
     description: "SSH95 desktop for remote servers",
-    author: "Gecoveau",
+    author: { name: "Gecoveau" },
   },
   npmRebuild: false,
   nodeGypRebuild: false,

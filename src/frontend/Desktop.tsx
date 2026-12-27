@@ -12,6 +12,15 @@ import {
 import { type Bridge, type Host, type AppId, label } from "./bridge";
 
 const names = { terminal: "Terminal", files: "File Manager", docker: "Docker" };
+function sessionTitle(type: string, label: string) {
+  const name =
+    type === "terminal" || type === "files" || type === "docker"
+      ? names[type]
+      : "";
+  return name && !label.toLowerCase().startsWith(name.toLowerCase())
+    ? name + " - " + label
+    : label;
+}
 const glyph = (type: string): Glyph =>
   type === "terminal"
     ? "sh"
@@ -26,6 +35,7 @@ const titles = {
   settings: "Display Properties",
   session: "SSH95",
   picker: "Choose a server",
+  help: "Help",
 };
 function Clock() {
   const [now, set] = useState(() => new Date());
@@ -97,7 +107,7 @@ export function Desktop(api: Bridge) {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMenu(false);
-        if (top === "picker") hide("picker");
+        if (!menu && (top === "picker" || top === "help")) hide(top);
       }
     };
     document.addEventListener("pointerdown", away);
@@ -149,6 +159,7 @@ export function Desktop(api: Bridge) {
     items.unshift(["pc", "Add Server…", () => native(api.newHost!)]);
   if (api.preferences)
     items.push(["gear", "Control Panel", () => native(api.preferences!)]);
+  items.push(["help", "Help", () => show("help")]);
   function panel(
     id: WindowId,
     title: string,
@@ -166,7 +177,7 @@ export function Desktop(api: Bridge) {
         z={order.indexOf(id) + 1}
         front={id === top}
         hidden={!open}
-        large={id === "session" && active?.type !== "terminal"}
+        large={id === "session" && (!api.demo || active?.type !== "terminal")}
         onFocus={() => show(id)}
         onMin={() => hide(id, true)}
         onClose={() => {
@@ -218,6 +229,7 @@ export function Desktop(api: Bridge) {
             }}
             history={history}
             setHistory={setHistory}
+            help={() => show("help")}
             open={launch}
             preview={(p) => {
               setFile(p);
@@ -227,9 +239,7 @@ export function Desktop(api: Bridge) {
         )}
         {panel(
           "session",
-          active
-            ? (active.type === "terminal" ? "SSH - " : "") + active.label
-            : "Termix",
+          active ? sessionTitle(active.type, active.label) : "SSH95",
           glyph(active?.type || ""),
           <div className="s95-native">{api.stage}</div>,
         )}
@@ -245,6 +255,69 @@ export function Desktop(api: Bridge) {
           "Display Properties",
           "gear",
           <div className="s95-native s95-look">{api.settings}</div>,
+        )}
+        {panel(
+          "help",
+          "SSH95 Help",
+          "help",
+          <div className="s95-help">
+            <h2>
+              <Icon name="pc" size={32} /> Getting connected
+            </h2>
+            <ol>
+              <li>
+                <b>Add a server.</b> Enter its address. In <b>SSH connection</b>
+                , choose how to sign in and enter your server username.
+              </li>
+              <li>
+                <b>Open Terminal.</b> On your first visit, compare the
+                fingerprint with a trusted record for that server. Only accept
+                an exact match.
+              </li>
+              <li>
+                <b>Browse files.</b> Click the server in Explorer. Click a text
+                file to preview it. Use File Manager to transfer or edit files.
+              </li>
+            </ol>
+            <h3>Having trouble?</h3>
+            {api.desktop && (
+              <p>
+                <b>Key expired?</b> If you use the Windows shortcut{" "}
+                <b>SSH95 with SSH Agent</b>, open it again to load your key for
+                one hour. Click Reconnect in Terminal or Try again in Explorer.
+              </p>
+            )}
+            <p>
+              <b>Docker missing?</b> In Servers, select the host, turn on
+              Advanced and choose Docker. Enable Docker only on servers where
+              you have access.
+            </p>
+            <p>
+              <b>Lost a window?</b> Click its name on the taskbar to bring it
+              back. Double-click a title bar to fill the desktop.
+            </p>
+            <div className="s95-actions">
+              {api.newHost && (
+                <button
+                  className="s95-bevel"
+                  onClick={() => native(api.newHost!)}
+                >
+                  Add Server…
+                </button>
+              )}
+              {api.manage && (
+                <button
+                  className="s95-bevel"
+                  onClick={() => native(api.manage!)}
+                >
+                  Manage Servers
+                </button>
+              )}
+              <button className="s95-bevel" onClick={() => hide("help")}>
+                Done
+              </button>
+            </div>
+          </div>,
         )}
         {panel(
           "picker",
@@ -265,7 +338,9 @@ export function Desktop(api: Bridge) {
               <>
                 <input
                   aria-label="Find"
-                  placeholder={pick ? "Find a host" : "Find a host or program"}
+                  placeholder={
+                    pick ? "Find a server" : "Find a server or program"
+                  }
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -286,7 +361,7 @@ export function Desktop(api: Bridge) {
                       </button>
                     ))}
                 {api.hosts
-                  .filter((h) => match(label(h)))
+                  .filter((h) => match(label(h)) || match(h.ip))
                   .map((h) => (
                     <button
                       key={h.id}
@@ -300,7 +375,13 @@ export function Desktop(api: Bridge) {
                       {label(h)}
                     </button>
                   ))}
-                {!api.hosts.length &&
+                {query &&
+                  !api.hosts.some((h) => match(label(h)) || match(h.ip)) &&
+                  (pick || !items.some(([, name]) => match(name))) && (
+                    <p>No matches. Try a different name or address.</p>
+                  )}
+                {pick &&
+                  !api.hosts.length &&
                   (api.newHost ? (
                     <button
                       className="s95-bevel"
@@ -361,7 +442,7 @@ export function Desktop(api: Bridge) {
             <button
               className="s95-bevel"
               key={t.id}
-              title={t.label}
+              title={sessionTitle(t.type, t.label)}
               aria-pressed={top === "session" && t.id === api.active}
               onClick={() => {
                 if (api.active === t.id) toggle("session");
@@ -372,12 +453,13 @@ export function Desktop(api: Bridge) {
               }}
             >
               <Icon name={glyph(t.type)} />
-              <span>{t.label}</span>
+              <span>{sessionTitle(t.type, t.label)}</span>
             </button>
           ))}
           {task("preview", "doc")}
           {task("settings", "gear")}
           {task("picker", "pc")}
+          {task("help", "help")}
         </div>
         <div className="s95-tray">
           <Icon name="net" />

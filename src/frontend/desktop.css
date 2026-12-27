@@ -289,9 +289,31 @@
 .ssh95 .s95-tools button:enabled:active {
   box-shadow: var(--sink);
 }
-.ssh95 .s95-location {
+.ssh95 .s95-address {
+  display: flex;
   border-top: 1px solid white;
   padding: 5px 3px;
+  gap: 6px;
+}
+.ssh95 .s95-find {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: white;
+  box-shadow: var(--sink);
+  padding: 3px 7px;
+  width: min(30%, 210px);
+}
+.ssh95 .s95-find input {
+  width: 100%;
+  outline: none;
+}
+.ssh95 .s95-find:focus-within {
+  outline: 1px dotted var(--navy);
+}
+.ssh95 .s95-location {
+  min-width: 0;
+  flex: 1;
   gap: 10px;
 }
 .ssh95 .s95-location div {
@@ -376,7 +398,7 @@
   display: block;
   padding: 6px;
 }
-.ssh95 .s95-list button {
+.ssh95 .s95-list > button {
   width: 100%;
   flex-direction: row;
   justify-content: start;
@@ -483,7 +505,7 @@
   position: absolute;
   left: 3px;
   bottom: 37px;
-  max-height: calc(100dvh - 40px);
+  max-height: calc(100dvh - var(--termix-titlebar-height, 0px) - 50px);
 }
 .ssh95 .s95-menu > div {
   background: #777;
@@ -509,20 +531,31 @@
 .ssh95 .s95-menu button:nth-child(8) {
   border-top: 1px solid #808080;
 }
-@container (max-width:735px) {
+@container (max-width:830px) {
   .ssh95 .s95-tools button {
     padding: 5px;
     gap: 3px;
     font-size: 13px;
   }
 }
-@container (max-width:612px) {
+@container (max-width:675px) {
   .ssh95 .s95-tools button {
     flex: 1;
     height: 34px;
   }
   .ssh95 .s95-tools button span {
     display: none;
+  }
+  .ssh95 .s95-address {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ssh95 .s95-find {
+    width: 100%;
+    min-height: 31px;
+  }
+  .ssh95 .s95-location {
+    flex: auto;
   }
   .ssh95 .s95-panes nav {
     display: none;
@@ -589,6 +622,83 @@
   .ssh95 .s95-tools button {
     height: 40px;
   }
+  .ssh95 .s95-find input {
+    font-size: 16px;
+  }
+  .ssh95 .s95-pick button,
+  .ssh95 .s95-panes .s95-list > button {
+    min-height: 40px;
+  }
+  .ssh95 .s95-title button[aria-label="Maximize"],
+  .ssh95 .s95-title button[aria-label="Restore"] {
+    display: none;
+  }
+}
+.ssh95 .s95-window.s95-help {
+  width: min(520px, 94%);
+  left: max(3%, 50% - 260px);
+  height: min(500px, 90%);
+  top: 5%;
+}
+.ssh95 .s95-help > .s95-help {
+  flex: 1;
+  overflow: auto;
+  background: white;
+  box-shadow: var(--sink);
+  line-height: 1.5;
+  padding: 14px 20px;
+}
+.ssh95 .s95-help h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ssh95 .s95-help h3 {
+  font-size: 15px;
+  margin: 14px 0 6px;
+}
+.ssh95 .s95-help ol {
+  list-style: decimal;
+  padding-left: 19px;
+  margin: 0;
+}
+.ssh95 .s95-help li,
+.ssh95 .s95-help p {
+  margin: 0 0 9px;
+}
+.ssh95 .s95-items .s95-notice {
+  grid-column: 1/-1;
+  max-width: 480px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+}
+.ssh95 .s95-notice p {
+  margin: 0;
+}
+.ssh95 .s95-notice strong {
+  font-size: 16px;
+}
+.ssh95 .s95-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ssh95 :is(.s95-notice, .s95-help) button.s95-bevel {
+  flex-direction: row;
+  min-height: 32px;
+  padding: 7px 12px;
+}
+.ssh95 .s95-welcome button.s95-help-link {
+  color: var(--navy);
+  text-decoration: underline;
+  padding: 5px;
 }
 .ssh95 .s95-welcome {
   grid-column: 1/-1;

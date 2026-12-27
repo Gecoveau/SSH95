@@ -90,12 +90,14 @@ export function Explorer({
   api,
   history,
   setHistory,
+  help,
   open,
   preview,
 }: {
   api: Bridge;
   history: LocationHistory;
   setHistory: (h: LocationHistory) => void;
+  help: () => void;
   open: Launch;
   preview: (p: Place) => void;
 }) {
@@ -107,16 +109,23 @@ export function Explorer({
     [rev, refresh] = useState(0);
   const [address, setAddress] = useState(path);
   const [dots, setDots] = useState(false);
-  useEffect(() => setAddress(path), [path, hostId]);
+  const [query, setQuery] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+  const filter = query.trim().toLowerCase();
+  useEffect(() => {
+    setAddress(path);
+    setQuery("");
+  }, [path, hostId]);
   const response = useRemote(api, host, path, "list", rev);
   const all = response && "entries" in response ? response.entries : [];
-  const entries = all
+  const visible = all
     .filter((e) => dots || !e.name.startsWith("."))
     .sort(
       (a, b) =>
         Number(b.type === "directory") - Number(a.type === "directory") ||
         a.name.localeCompare(b.name, undefined, { numeric: true }),
     );
+  const entries = visible.filter((e) => e.name.toLowerCase().includes(filter));
   const go = (next: string, id = hostId) =>
     setHistory(move(history, { hostId: id, path: next }));
   const jump = (e: FormEvent) => {
@@ -133,34 +142,63 @@ export function Explorer({
     else if (entry.type === "link") open("files", host, { initialPath: path });
     else preview({ hostId, path: full });
   };
-  const hosts = api.hosts.map((h) => (
-    <button
-      key={h.id}
-      onClick={() => go("/", h.id)}
-      title={h.ip}
-      aria-current={h.id === hostId ? "location" : undefined}
-    >
-      <Icon name="pc" size={32} />
-      <span>{label(h)}</span>
-      {list && <small>{h.ip}</small>}
-    </button>
-  ));
+  const hosts = api.hosts
+    .filter(
+      (h) =>
+        label(h).toLowerCase().includes(filter) ||
+        h.ip.toLowerCase().includes(filter),
+    )
+    .map((h) => (
+      <button
+        key={h.id}
+        onClick={() => go("/", h.id)}
+        title={h.ip}
+        aria-current={h.id === hostId ? "location" : undefined}
+      >
+        <Icon name="pc" size={32} />
+        <span>{label(h)}</span>
+        {list && <small>{h.ip}</small>}
+      </button>
+    ));
   const current = host ? ancestors(path) : [];
   const status = host
     ? response
       ? "problem" in response
         ? "Unable to browse"
-        : entries.length +
-          " objects" +
-          (entries.length !== all.length
-            ? " (" + (all.length - entries.length) + " hidden)"
+        : (filter ? entries.length + " of " + visible.length : visible.length) +
+          (visible.length === 1 ? " item" : " items") +
+          (visible.length !== all.length
+            ? " (" + (all.length - visible.length) + " hidden)"
             : "")
       : "Connecting…"
     : api.loading
       ? "Loading…"
-      : api.hosts.length + (api.hosts.length === 1 ? " server" : " servers");
+      : hosts.length + (hosts.length === 1 ? " server" : " servers");
+  const noMatch = (
+    <div className="s95-notice" role="status">
+      <strong>No matching {host ? "files or folders" : "servers"}</strong>
+      <button
+        className="s95-bevel"
+        onClick={() => {
+          setQuery("");
+          search.current?.focus();
+        }}
+      >
+        Clear search
+      </button>
+    </div>
+  );
   return (
-    <div className="s95-browser">
+    <div
+      className="s95-browser"
+      onKeyDown={(e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+          e.preventDefault();
+          search.current?.focus();
+          search.current?.select();
+        }
+      }}
+    >
       <div className="s95-tools">
         <Tool
           glyph="back"
@@ -182,7 +220,7 @@ export function Explorer({
         />
         <Tool glyph="pc" text="Server" fn={() => go("/", "")} />
         <Tool glyph="box" text="Docker" fn={() => open("docker", host)} />
-        <Tool glyph="sh" text="Shell" fn={() => open("terminal", host)} />
+        <Tool glyph="sh" text="Terminal" fn={() => open("terminal", host)} />
         <Tool
           glyph="list"
           text={list ? "Icons" : "List"}
@@ -193,29 +231,49 @@ export function Explorer({
           text="Refresh"
           fn={() => (host ? refresh((n) => n + 1) : api.reload())}
         />
+        <Tool glyph="help" text="Help" fn={help} />
       </div>
-      <form className="s95-location" onSubmit={jump}>
-        <label htmlFor="ssh95-location">Location</label>
-        <div>
-          <Icon name={host ? "folder" : "pc"} />
-          {host && <b>{label(host)}:</b>}
+      <div className="s95-address">
+        <form className="s95-location" onSubmit={jump}>
+          <label htmlFor="ssh95-location">Location</label>
+          <div>
+            <Icon name={host ? "folder" : "pc"} />
+            {host && <b>{label(host)}:</b>}
+            <input
+              id="ssh95-location"
+              readOnly={!host}
+              value={host ? address : "My Server"}
+              onChange={(e) => setAddress(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setAddress(path);
+              }}
+              pattern="/.*"
+              title="Absolute path starting with /"
+              spellCheck={false}
+              autoComplete="off"
+            />
+            {host && (
+              <button type="submit" aria-label="Go to path">
+                <Icon name="next" />
+              </button>
+            )}
+          </div>
+        </form>
+        <label className="s95-find">
+          <Icon name="find" />
           <input
-            id="ssh95-location"
-            readOnly={!host}
-            value={host ? address : "My Server"}
-            onChange={(e) => setAddress(e.target.value)}
-            pattern="/.*"
-            title="Absolute path starting with /"
-            spellCheck={false}
-            autoComplete="off"
+            type="search"
+            aria-label={host ? "Find in this folder" : "Find a server"}
+            placeholder={host ? "Find in this folder" : "Find a server"}
+            ref={search}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setQuery("");
+            }}
           />
-          {host && (
-            <button type="submit" aria-label="Go to path">
-              <Icon name="next" />
-            </button>
-          )}
-        </div>
-      </form>
+        </label>
+      </div>
       <div className="s95-panes">
         <nav aria-label="Folder tree">
           <button onClick={() => go("/", "")}>
@@ -251,7 +309,7 @@ export function Explorer({
                       </button>
                     </div>
                   ))}
-                  {entries
+                  {visible
                     .filter((e) => e.type === "directory")
                     .map((e) => (
                       <div
@@ -278,18 +336,25 @@ export function Explorer({
           aria-label="Contents"
         >
           {!host ? (
-            hosts.length ? (
-              hosts
+            api.hosts.length ? (
+              hosts.length ? (
+                hosts
+              ) : (
+                noMatch
+              )
             ) : !api.loading && api.newHost ? (
               <div className="s95-welcome">
                 <Icon name="pc" size={48} />
                 <strong>Welcome to SSH95</strong>
                 <span>
-                  Add an SSH server to browse files, open a terminal or manage
-                  containers.
+                  Add your server address and sign-in details. Then open
+                  Terminal to check your first connection.
                 </span>
                 <button className="s95-bevel" onClick={api.newHost}>
                   Add Server…
+                </button>
+                <button className="s95-help-link" onClick={help}>
+                  How do I connect?
                 </button>
               </div>
             ) : (
@@ -302,10 +367,35 @@ export function Explorer({
           ) : !response ? (
             <p>Connecting to {label(host)}…</p>
           ) : "problem" in response ? (
-            <p role="alert">
-              {response.problem} If this is your first connection, open Shell,
-              verify the host fingerprint, then click Refresh.
-            </p>
+            <div className="s95-notice" role="alert">
+              <strong>Couldn’t open this folder</strong>
+              <p>{response.problem}</p>
+              <p>
+                First connection? Open Terminal and verify the server
+                fingerprint. Then return here and try again.
+              </p>
+              <div className="s95-actions">
+                <button
+                  className="s95-bevel"
+                  onClick={() => refresh((n) => n + 1)}
+                >
+                  <Icon name="refresh" />
+                  Try again
+                </button>
+                <button
+                  className="s95-bevel"
+                  onClick={() => open("terminal", host)}
+                >
+                  <Icon name="sh" />
+                  Open Terminal
+                </button>
+                <button className="s95-bevel" onClick={help}>
+                  Help
+                </button>
+              </div>
+            </div>
+          ) : filter && !entries.length ? (
+            noMatch
           ) : !entries.length ? (
             <p>
               {all.length ? "All items are hidden." : "This folder is empty."}
@@ -348,6 +438,12 @@ export function Explorer({
       </div>
       <footer className="s95-status">
         <span aria-live="polite">{status}</span>
+        {!host && api.hosts.length > 0 && api.newHost && (
+          <button onClick={api.newHost}>
+            <Icon name="pc" />
+            Add Server…
+          </button>
+        )}
         {host && (
           <>
             <label>

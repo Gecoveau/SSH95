@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+### Added
+
+- Optional Windows shortcut for loading the default Ed25519 key for one hour, including while SSH95 is running.
+- Search in Explorer, first-connection help, and recovery buttons for folders that fail to open.
+
+### Changed
+
+- Open the live terminal at a usable size for host verification. Distinguish Terminal, Docker and File Manager in the taskbar.
+- Put Add Server beside the server list and make the Start menu fit shorter screens.
+
 ## 0.2.0
 
 ### Added

@@ -1,4 +1,28 @@
 const art = {
+  help: (
+    <>
+      <path
+        d="M3 1h10v1h1v1h1v10h-1v1h-1v1H3v-1H2v-1H1V3h1V2h1Z"
+        fill="#000080"
+        stroke="#111"
+      />
+      <path
+        d="M5 4h1V3h5v1h1v4h-2v1H9v1H7V8h2V7h1V5H7v2H5zm2 7h2v2H7Z"
+        fill="white"
+      />
+    </>
+  ),
+  find: (
+    <>
+      <path
+        fill="#bff"
+        stroke="#111"
+        d="M3 1h6v1h1v1h1v6h-1v1H9v1H3v-1H2V9H1V3h1V2h1Z"
+      />
+      <path fill="#fff" d="M3 4h1V3h3v1H5v1H4v2H3Z" />
+      <path fill="#000080" stroke="#111" d="M9 11l2-2 4 4-2 2Z" />
+    </>
+  ),
   folder: (
     <>
       <path d="M1 4h5v1h2v1h7v8H1Z" fill="#ffce42" stroke="#111" />

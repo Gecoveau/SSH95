@@ -7,7 +7,7 @@ import {
 } from "react";
 import { Icon, type Glyph } from "./Icon";
 export type WindowId =
-  "explorer" | "session" | "preview" | "settings" | "picker";
+  "explorer" | "session" | "preview" | "settings" | "picker" | "help";
 type Rect = { x: number; y: number; w: number; h: number };
 function clamp(r: Rect, area: HTMLElement) {
   const w = Math.min(area.clientWidth, Math.max(320, r.w)),
@@ -123,13 +123,17 @@ export function Window({
       >
         <Icon name={icon} />
         <span>{title}</span>
-        <button aria-label="Minimize" onClick={onMin}>
+        <button aria-label="Minimize" title="Minimize" onClick={onMin}>
           <i className="s95-min" />
         </button>
-        <button aria-label={max ? "Restore" : "Maximize"} onClick={toggle}>
+        <button
+          aria-label={max ? "Restore" : "Maximize"}
+          title={max ? "Restore" : "Maximize"}
+          onClick={toggle}
+        >
           <i className={max ? "s95-restore" : "s95-square"} />
         </button>
-        <button aria-label="Close" onClick={onClose}>
+        <button aria-label="Close" title="Close" onClick={onClose}>
           <i className="s95-cross" />
         </button>
       </div>

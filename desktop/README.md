@@ -2,6 +2,20 @@
 
 The fork is tracked here as source changes applied to two upstream checkouts. This keeps the plugin and desktop using the same Explorer, desktop shell and browse code. There is no separate GitHub fork or automatic pull from a moving branch.
 
+## Optional Windows launcher
+
+For a default per-user SSH95 installation with Git for Windows in Program Files and an existing unencrypted `~/.ssh/id_ed25519` key pair, run this once from the repository root in Windows PowerShell.
+
+```powershell
+.\desktop\SSH95-Agent.ps1 -Install
+```
+
+Use **SSH95 with SSH Agent** from the desktop or Start menu to open the app. Choose **SSH Agent** on your server and leave the socket field blank. In 0.2.0, quit the app from the tray before using the launcher for the first time. In 0.3.0 the normal app can also find the optional agent after setup, unless another agent was already configured.
+
+Each shortcut launch loads the default key for one hour into a dedicated Git agent, including when the app is already open. The key never goes into the launcher folder. Existing sessions can stay connected after the key expires. Anyone with access to your Windows session could use the loaded key. For passphrase-protected keys or different identities, use your own agent or SSH95's server editor instead.
+
+The launcher uses no service or scheduled task. To remove it, quit SSH95, sign out of Windows to end the session, then remove both **SSH95 with SSH Agent** shortcuts and the **SSH95 Launcher** folder in `%LOCALAPPDATA%`. The launcher is installed separately from the desktop app.
+
 ## Requirements
 
 Use Windows x64, PowerShell 7.4+, Git, Node 24, npm 11 and Windows tar. Use a short, new path with several GB free. The build downloads pinned sources, npm dependencies, the official Windows archive and Electron packaging tools.

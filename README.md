@@ -15,6 +15,12 @@ Launch **SSH95 → Add Server**. Enter your server address, then configure the u
 
 The desktop fork ships as a [source overlay](desktop/README.md) on pinned versions of Termix and Classic Layout. It keeps a separate local profile and starts with no hosts. The built-in layout already includes SSH95. The plugin download below is for existing Termix installations.
 
+### Reconnect in one click
+
+If you use the [optional Windows launcher](desktop/README.md#optional-windows-launcher), open **SSH95 with SSH Agent** from your desktop or Start menu. This makes your local key available for an hour. You can use the shortcut again while SSH95 is running. Click **Reconnect** in the terminal or refresh Explorer if a connection already failed.
+
+In the server editor, choose **SSH connection → SSH Agent** and leave the socket path empty. On your first connection, open Terminal and compare the fingerprint with a trusted record before accepting it. To use Docker, select the host in **Servers**, turn on **Advanced**, and enable **Docker**.
+
 ![SSH95 desktop with Explorer browsing /srv and an overlapping terminal. Sample data.](docs/layout-preview.png)
 
 ## Phones and the offline demo
@@ -37,7 +43,7 @@ To return to Classic, use **Start → Display Properties**. If the desktop fails
 
 - Click once to open an icon. Drag a window by the title bar. Drag the lower-right grip to resize. Double-click a title bar to maximize or restore. On phones, use the taskbar to switch full-screen windows.
 - Explorer has folder history, a tree, hidden files, address entry, and icon and list views. Notepad previews UTF-8 text up to 64 KiB. Links and edits go through the official File Manager. SSH95 does not write files.
-- **Shell** opens the current host's terminal in its default directory. **Containers** launches the official Docker tab on that host. The native apps share one window with a taskbar button per Termix tab. Explorer and Notepad stay independent. Container filesystems are not mounted inside Explorer.
+- **Terminal** (called **Shell** in 0.2.0) opens the current host's terminal in its default directory. **Containers** launches the official Docker tab on that host. The native apps share one window with a taskbar button per Termix tab. Explorer and Notepad stay independent. Container filesystems are not mounted inside Explorer.
 - **Start** opens programs, layout settings, plugin management and logoff. Ctrl+K opens Quick Launch. Minimize keeps a session open. Close asks Termix to close the active tab.
 
 ## Access and troubleshooting
