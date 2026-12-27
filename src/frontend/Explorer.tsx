@@ -8,6 +8,7 @@ import {
   type Result,
 } from "../files";
 import { Icon, type Glyph } from "./Icon";
+import { Brand } from "./Brand";
 import { label, type Host, type Bridge, type AppId } from "./bridge";
 
 export interface Place {
@@ -344,7 +345,7 @@ export function Explorer({
               )
             ) : !api.loading && api.newHost ? (
               <div className="s95-welcome">
-                <Icon name="pc" size={48} />
+                <Brand size={80} />
                 <strong>Welcome to SSH95</strong>
                 <span>
                   Add your server address and sign-in details. Then open

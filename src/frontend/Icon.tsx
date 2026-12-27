@@ -1,4 +1,16 @@
 const art = {
+  power: (
+    <>
+      <path d="M1 1h12v10H8v2h2v1H3v-1h2v-2H1Z" fill="silver" stroke="black" />
+      <path fill="navy" d="M2 2h10v7H2Z" />
+      <path
+        fill="#ff3025"
+        stroke="black"
+        d="M9 7h5v1h1v6h-1v1H8v-1H7V9h1V8h1Z"
+      />
+      <path fill="white" d="M9 10h5v2H9Z" />
+    </>
+  ),
   help: (
     <>
       <path

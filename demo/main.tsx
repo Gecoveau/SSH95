@@ -4,6 +4,7 @@ import { Desktop } from "../src/frontend/Desktop";
 import type { AppId, Session } from "../src/frontend/bridge";
 import type { Entry } from "../src/files";
 import "../src/frontend/desktop.css";
+import "../src/frontend/display.css";
 
 const hosts = [
   { id: "1", name: "atlas", ip: "192.0.2.10", username: "alex", port: 22 },

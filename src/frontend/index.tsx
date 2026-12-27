@@ -13,9 +13,20 @@ import {
 import { Desktop } from "./Desktop";
 import type { Result } from "../files";
 import "./desktop.css";
+import "./display.css";
 
 function Connected({ shell, app }: { shell: ShellController; app: TermixApp }) {
   const types = shell.registries.useTabTypes();
+  const desktop = shell.env.isElectron
+    ? (
+        window as Window & {
+          ssh95Desktop?: {
+            quit: () => Promise<void>;
+            idleSeconds: () => Promise<number>;
+          };
+        }
+      ).ssh95Desktop
+    : undefined;
   return (
     <Desktop
       hosts={shell.hosts.list.filter(
@@ -53,6 +64,8 @@ function Connected({ shell, app }: { shell: ShellController; app: TermixApp }) {
       close={shell.tabs.close}
       plugins={() => shell.tabs.openSingleton("plugins")}
       desktop={shell.env.isElectron}
+      quit={desktop?.quit}
+      idleSeconds={desktop?.idleSeconds}
       newHost={
         types.some((t) => t.id === "host-manager")
           ? () => {

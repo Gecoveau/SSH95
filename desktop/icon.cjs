@@ -2,6 +2,8 @@ const fs = require("node:fs");
 const { PNG } = require(
   require("node:path").resolve(process.argv[2], "node_modules/pngjs"),
 );
+const { pixels, side } = require("../src/frontend/mark.ts");
+// The tiny 16px taskbar variant keeps the original computer silhouette.
 const art = [
   "................",
   ".##############.",
@@ -32,12 +34,21 @@ function draw(n) {
   const p = new PNG({ width: n, height: n });
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
-      const c = colors[art[Math.floor((y * 16) / n)][Math.floor((x * 16) / n)]];
+      const c =
+        n === 16
+          ? colors[art[y][x]]
+          : pixels[Math.floor(((y + 0.5) * side) / n)][
+              Math.floor(((x + 0.5) * side) / n)
+            ].slice(1);
       if (c) p.data.writeUInt32BE(parseInt(c + "ff", 16), 4 * (y * n + x));
     }
   return PNG.sync.write(p);
 }
-const sizes = [16, 32, 48, 64, 128, 256],
+if (process.argv[3]) {
+  fs.writeFileSync(process.argv[3], draw(400));
+  process.exit(0);
+}
+const sizes = [16, 32, 40, 48, 64, 128, 256],
   parts = sizes.map(draw);
 let off = 6 + 16 * sizes.length;
 const hdr = Buffer.alloc(off);

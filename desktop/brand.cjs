@@ -10,9 +10,31 @@ function edit(file, changes) {
     if (!body.includes(a)) throw Error(file + ": upstream changed near " + a);
     body = body.replace(a, b);
   }
-  fs.writeFileSync(file, /\.(cjs|ts|tsx)$/.test(file) ? mark + body : body);
+  fs.writeFileSync(file, /\.(cjs|js|ts|tsx)$/.test(file) ? mark + body : body);
 }
+edit("electron/preload.js", [
+  [
+    'contextBridge.exposeInMainWorld("electronAPI", {',
+    `contextBridge.exposeInMainWorld("ssh95Desktop", {
+      quit: () => ipcRenderer.invoke("ssh95:quit"),
+      idleSeconds: () => ipcRenderer.invoke("ssh95:idle"),
+    });
+    contextBridge.exposeInMainWorld("electronAPI", {`,
+  ],
+]);
 edit("electron/main.cjs", [
+  [
+    'ipc.handle("get-app-version", () => {',
+    `// Only the guarded, top-level app frame gets the local tray Quit action.
+    ipc.handle("ssh95:quit", () => {
+      if (isQuitting) return;
+      isQuitting = true;
+      setImmediate(() => quitApp(app, mainWindow));
+    });
+    ipc.handle("ssh95:idle", () => mainWindow?.isFocused()
+      ? require("electron").powerMonitor.getSystemIdleTime() : 0);
+    ipc.handle("get-app-version", () => {`,
+  ],
   [
     'ELECTRON_EMBEDDED: "true",',
     `ELECTRON_EMBEDDED: "true",

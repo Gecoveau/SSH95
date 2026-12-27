@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+
+- Rainbow Start menu, a silver and multicolor pixel logo, and a confirmation dialog for quitting only the local Windows app.
+- Four animated screen savers in Display Properties with a live monitor preview and an optional idle timer.
+
 ## 0.3.0
 
 ### Added

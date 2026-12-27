@@ -23,6 +23,14 @@ In the server editor, choose **SSH connection → SSH Agent** and leave the sock
 
 ![SSH95 desktop with Explorer browsing /srv and an overlapping terminal. Sample data.](docs/layout-preview.png)
 
+### Screen savers and Shut Down (0.4.0 builds)
+
+Open **Start → Display Properties → Screen Saver** to try 3D Pipes, Starfield, Mystify or Flying SSH95. Select **Preview** to fill the app window. Move the mouse, tap or press a key to return. Your sessions stay open.
+
+Automatic start is off by default. Check **Start after**, choose 1–60 idle minutes and click **OK** to enable it. The screen saver runs inside SSH95 and doesn't lock the computer.
+
+On Windows, **Start → Shut Down…** asks before quitting SSH95. It disconnects local sessions and leaves servers and containers running.
+
 ## Phones and the offline demo
 
 For live connections on a phone, install the layout on a separately hosted Termix instance and use its authenticated web interface over a trusted network. Tap icons to open them and use the taskbar to switch full-screen windows. The Windows build serves only the local client. It does not provide a phone endpoint. There is no native iOS or Android build.

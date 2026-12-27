@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Icon, type Glyph } from "./Icon";
+import { Brand } from "./Brand";
+import { Display, Saver, ShutDown, useSaver } from "./Display";
 import { Window, type WindowId } from "./Window";
 import {
   Explorer,
@@ -66,6 +68,9 @@ export function Desktop(api: Bridge) {
   const [order, setOrder] = useState<WindowId[]>(["explorer"]);
   const [min, setMin] = useState<WindowId[]>([]);
   const [menu, setMenu] = useState(false);
+  const [quitting, confirmQuit] = useState(false);
+  const [closed, closeDemo] = useState(false);
+  const saver = useSaver(api.idleSeconds, quitting || closed);
   const [pick, setPick] = useState<AppId>();
   const [query, setQuery] = useState("");
   const start = useRef<HTMLDivElement>(null);
@@ -206,6 +211,16 @@ export function Desktop(api: Bridge) {
       </button>
     ) : null;
   const match = (s: string) => s.toLowerCase().includes(query.toLowerCase());
+  if (closed)
+    return (
+      <div className="ssh95 s95-off">
+        <Brand size={120} />
+        <p>It’s now safe to close this tab.</p>
+        <button className="s95-bevel" onClick={() => closeDemo(false)}>
+          Restart SSH95 demo
+        </button>
+      </div>
+    );
   return (
     <div className="ssh95">
       <main className="s95-desk">
@@ -254,7 +269,12 @@ export function Desktop(api: Bridge) {
           "settings",
           "Display Properties",
           "gear",
-          <div className="s95-native s95-look">{api.settings}</div>,
+          <Display
+            saver={saver}
+            appearance={api.settings}
+            close={() => hide("settings")}
+            visible={order.includes("settings")}
+          />,
         )}
         {panel(
           "help",
@@ -262,7 +282,7 @@ export function Desktop(api: Bridge) {
           "help",
           <div className="s95-help">
             <h2>
-              <Icon name="pc" size={32} /> Getting connected
+              <Brand size={40} /> Getting connected
             </h2>
             <ol>
               <li>
@@ -410,13 +430,21 @@ export function Desktop(api: Bridge) {
           </button>
           {menu && (
             <div className="s95-menu">
-              <div>
-                SSH<b>95</b>
+              <div className="s95-band" aria-hidden="true">
+                <Brand size={40} />
+                <span>
+                  SSH<b>95</b>
+                </span>
               </div>
               <section>
                 {items.map(([icon, name, fn]) => (
                   <button
                     key={name}
+                    className={
+                      name === "File Manager" || name === "Display Properties"
+                        ? "s95-divider"
+                        : undefined
+                    }
                     onClick={() => {
                       setMenu(false);
                       fn();
@@ -426,6 +454,18 @@ export function Desktop(api: Bridge) {
                     {name}
                   </button>
                 ))}
+                {(api.quit || api.demo) && (
+                  <button
+                    className="s95-end"
+                    onClick={() => {
+                      setMenu(false);
+                      confirmQuit(true);
+                    }}
+                  >
+                    <Icon name="power" size={24} />
+                    Shut Down…
+                  </button>
+                )}
                 {!api.demo && !api.desktop && (
                   <button onClick={() => api.logout()}>
                     <Icon name="pc" size={24} />
@@ -467,6 +507,21 @@ export function Desktop(api: Bridge) {
           <Clock />
         </div>
       </div>
+      {quitting && (
+        <ShutDown
+          cancel={() => confirmQuit(false)}
+          quit={
+            api.quit ??
+            (async () => {
+              confirmQuit(false);
+              closeDemo(true);
+            })
+          }
+        />
+      )}
+      {saver.active && (
+        <Saver mode={saver.active} stop={() => saver.preview(undefined)} />
+      )}
     </div>
   );
 }

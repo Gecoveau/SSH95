@@ -24,6 +24,8 @@ export interface Bridge {
   manage?: () => void;
   preferences?: () => void;
   desktop?: boolean;
+  quit?: () => Promise<void>;
+  idleSeconds?: () => Promise<number>;
   logout: () => void;
   stage: ReactNode;
   settings: ReactNode;
